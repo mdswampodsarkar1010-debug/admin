@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BANGLA BLAST — Esports Ops &amp; Admin Command Center</title>
+<style>
+  :root {
+    --bg: #050a11;
+    --bg2: #08111c;
+    --panel: rgba(13, 24, 38, 0.88);
+    --panel-solid: #0c1724;
+    --panel2: #122234;
+    --border: rgba(56, 189, 248, 0.22);
+    --border-gold: rgba(250, 204, 21, 0.45);
+    --gold: #facc15;
+    --gold-deep: #f59e0b;
+    --green: #22c55e;
+    --red: #ef4444;
+    --cyan: #38bdf8;
+    --orange: #f97316;
+    --purple: #a855f7;
+    --text: #f1f5f9;
+    --muted: #8ea3bc;
+    --sidebar-w: 248px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  html, body { height: 100%; }
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 38%),
+      radial-gradient(circle at 85% 15%, rgba(249, 115, 22, 0.08), transparent 40%),
+      linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: #060d15; }
+  ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(250, 204, 21, 0.55); }
+
+  /* ==================== LOGIN GATE ==================== */
+  #login-gate {
+    position: fixed; inset: 0; z-index: 100;
+    background:
+      radial-gradient(circle at 50% 22%, rgba(249, 115, 22, 0.16), transparent 50%),
+      radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.12), transparent 45%),
+      #04080f;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    width: 100%; max-width: 410px;
+    background: linear-gradient(160deg, rgba(14, 27, 42, 0.96), rgba(8, 15, 25, 0.98));
+    border: 1.5px solid var(--border-gold);
+    border-radius: 18px; padding: 32px 28px; text-align: center;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.82), 0 0 35px rgba(250, 204, 21, 0.12);
+    position: relative; overflow: hidden;
+  }
+  .login-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--cyan), var(--gold), var(--orange));
+  }
+  .login-emblem {
+    width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(250,204,21,0.2), rgba(249,115,22,0.18));
+    border: 1.5px solid rgba(250,204,21,0.55);
+    display: flex; align-items: center; justify-content: center; font-size: 30px;
+    box-shadow: 0 0 24px rgba(250,204,21,0.22);
+  }
+  .brand-title { font-size: 25px; font-weight: 900; letter-spacing: 1.4px; color: #fff; text-transform: uppercase; }
+  .brand-title span { color: var(--gold); text-shadow: 0 0 18px rgba(250,204,21,0.35); }
+
+  /* ==================== FORM CONTROLS & BUTTONS ==================== */
+  .input, select, textarea {
+    width: 100%; background: rgba(5, 12, 20, 0.92); color: #f8fafc;
+    border: 1.5px solid rgba(148, 163, 184, 0.24); border-radius: 10px;
+    padding: 10px 13px; font-size: 13px; outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  .input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.14);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: none; border-radius: 10px; padding: 9px 16px; font-weight: 800;
+    font-size: 12.5px; letter-spacing: 0.35px; cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.18s, filter 0.15s;
+    text-transform: uppercase;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: scale(0.96); }
+  .btn-gold {
+    background: linear-gradient(135deg, #f59e0b, #facc15); color: #0b111a;
+    box-shadow: 0 6px 18px rgba(250, 204, 21, 0.25);
+  }
+  .btn-green {
+    background: linear-gradient(135deg, #15803d, #22c55e); color: #fff;
+    box-shadow: 0 6px 18px rgba(34, 197, 94, 0.22);
+  }
+  .btn-red {
+    background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff;
+    box-shadow: 0 6px 18px rgba(239, 68, 68, 0.22);
+  }
+  .btn-cyan {
+    background: linear-gradient(135deg, #0369a1, #38bdf8); color: #fff;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.22);
+  }
+  .btn-orange {
+    background: linear-gradient(135deg, #c2410c, #f97316); color: #fff;
+    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.25);
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.06); color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .btn-sm { padding: 6px 11px; font-size: 11px; border-radius: 8px; }
+
+  /* ==================== APP SHELL (SIDEBAR + WORKSPACE) ==================== */
+  #admin-app { display: none; min-height: 100vh; }
+  .app-shell { display: flex; min-height: 100vh; }
+
+  /* Left Gaming Sidebar */
+  .sidebar {
+    width: var(--sidebar-w); flex-shrink: 0;
+    background: linear-gradient(180deg, #09131f 0%, #060d16 100%);
+    border-right: 1px solid rgba(56, 189, 248, 0.18);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh; z-index: 30;
+  }
+  .sidebar-brand {
+    padding: 18px 18px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex; align-items: center; gap: 11px;
+  }
+  .sidebar-logo {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, #f97316, #facc15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; box-shadow: 0 0 18px rgba(250,204,21,0.3);
+  }
+  .sidebar-nav { flex: 1; padding: 14px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .nav-group-label {
+    font-size: 10px; font-weight: 900; letter-spacing: 1.2px; color: #5b728e;
+    text-transform: uppercase; padding: 10px 10px 4px;
+  }
+  .nav-tab {
+    width: 100%; text-align: left; display: flex; align-items: center; gap: 10px;
+    background: transparent; color: var(--muted); border: 1px solid transparent;
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 800;
+    cursor: pointer; transition: all 0.15s; position: relative;
+  }
+  .nav-tab:hover { background: rgba(56, 189, 248, 0.08); color: #fff; }
+  .nav-tab.active {
+    background: linear-gradient(90deg, rgba(250, 204, 21, 0.16), rgba(249, 115, 22, 0.06));
+    color: var(--gold); border-color: rgba(250, 204, 21, 0.35);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  .sidebar-footer {
+    padding: 12px; border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  /* Main Workspace */
+  .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(7, 14, 23, 0.9); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+    padding: 13px 22px; display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .page-heading { font-size: 17px; font-weight: 900; letter-spacing: 0.6px; color: #fff; text-transform: uppercase; }
+  .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 20px 22px 34px; }
+  .section { display: none; animation: fadeSlide 0.2s ease; }
+  .section.active { display: block; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi-card {
+    background: var(--panel); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+    position: relative; overflow: hidden;
+    transition: transform 0.15s, border-color 0.18s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); border-color: rgba(250,204,21,0.45); }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent, var(--cyan));
+  }
+  .kpi-top { display: flex; justify-content: space-between; align-items: center; }
+  .kpi-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+  }
+  .kpi-label { font-size: 10.5px; font-weight: 900; color: var(--muted); letter-spacing: 0.9px; text-transform: uppercase; }
+  .kpi-val { font-size: 30px; font-weight: 900; margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+  /* Cards */
+  .card {
+    background: var(--panel); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px 20px; margin-bottom: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.32);
+  }
+  .card-title {
+    font-size: 14.5px; font-weight: 900; color: var(--gold); letter-spacing: 0.6px;
+    text-transform: uppercase; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 13px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 800; color: var(--muted);
+    margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  th {
+    color: #7e97b4; font-size: 10.5px; font-weight: 900; text-transform: uppercase;
+    letter-spacing: 0.8px; background: rgba(5, 11, 18, 0.55);
+  }
+  tr:hover td { background: rgba(56, 189, 248, 0.05); }
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); }
+
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 900; letter-spacing: 0.4px; }
+  .pill-green { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+  .pill-red { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+  .pill-gold { background: rgba(250,204,21,0.16); color: #fde047; border: 1px solid rgba(250,204,21,0.32); }
+  .pill-cyan { background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.32); }
+  .pill-orange { background: rgba(249,115,22,0.2); color: #fb923c; border: 1px solid rgba(251,146,60,0.35); }
+
+  /* Edit Player Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 90; background: rgba(2,6,12,0.8); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
+    background: var(--panel-solid); border: 1.5px solid var(--gold); border-radius: 16px; padding: 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+  }
+
+  /* Banner Live Preview */
+  .preview-sky-stage {
+    background: linear-gradient(180deg, #1b436e 0%, #3b7eb8 100%);
+    border: 1.5px solid rgba(56,189,248,0.35); border-radius: 14px; padding: 14px;
+    box-shadow: inset 0 0 26px rgba(0,0,0,0.35);
+  }
+  .banner-preview {
+    background: linear-gradient(135deg, rgba(10, 18, 30, 0.96), rgba(30, 18, 12, 0.94));
+    border: 1.5px solid rgba(250, 204, 21, 0.8);
+    border-left: 5px solid #f97316;
+    border-radius: 11px; padding: 12px 14px; width: 266px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+  }
+  .task-row {
+    display: grid; grid-template-columns: 2fr 1.1fr 0.7fr 0.8fr auto; gap: 8px; align-items: center;
+    background: rgba(6, 14, 24, 0.85); border: 1px solid rgba(56,189,248,0.22); border-radius: 10px; padding: 9px;
+    margin-bottom: 8px;
+  }
+
+  /* Mobile Responsive Shell */
+  @media (max-width: 900px) {
+    .app-shell { flex-direction: column; }
+    .sidebar {
+      width: 100%; height: auto; position: sticky; top: 0;
+      border-right: none; border-bottom: 1px solid rgba(56,189,248,0.2);
+    }
+    .sidebar-brand, .sidebar-footer, .nav-group-label { display: none; }
+    .sidebar-nav { flex-direction: row; overflow-x: auto; padding: 8px 10px; gap: 6px; }
+    .nav-tab { width: auto; white-space: nowrap; padding: 8px 12px; font-size: 12px; }
+    .container { padding: 14px; }
+    .topbar { padding: 11px 14px; }
+  }
+  @media (max-width: 720px) {
+    .task-row { grid-template-columns: 1fr 1fr; }
+    .banner-layout { grid-template-columns: 1fr !important; }
+  }
+
+  #toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 250;
+    background: linear-gradient(135deg, #0d1b2a, #172536);
+    border: 1.5px solid var(--gold); color: #fff;
+    padding: 11px 18px; border-radius: 11px; font-size: 13px; font-weight: 800;
+    display: none; box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== ADMIN LOGIN GATE ==================== -->
+<div id="login-gate">
+  <div class="login-card">
+    <div class="login-emblem">🛡️</div>
+    <div class="brand-title">BANGLA <span>BLAST</span></div>
+    <div style="font-size:11.5px;color:var(--cyan);font-weight:800;letter-spacing:1.4px;text-transform:uppercase;margin:5px 0 20px;">Esports Ops &amp; Admin Command Center</div>
+    <div class="field" style="text-align:left;margin-bottom:14px;">
+      <label for="admin-pin-input">Admin Secret PIN</label>
+      <input id="admin-pin-input" class="input" type="password" placeholder="Enter PIN (Default: BANGLA2026)">
+    </div>
+    <button id="btn-admin-login" class="btn btn-gold" style="width:100%;padding:12px;font-size:13.5px;">🔓 Authenticate &amp; Enter</button>
+    <div id="login-err" style="color:#f87171;font-size:12px;font-weight:800;margin-top:11px;min-height:16px;"></div>
+  </div>
+</div>
+
+<!-- ==================== MAIN ADMIN APP ==================== -->
+<div id="admin-app">
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">⚡</div>
+        <div>
+          <div style="font-size:15px;font-weight:900;letter-spacing:1px;color:#fff;">BANGLA <span style="color:var(--gold);">BLAST</span></div>
+          <div style="font-size:10px;font-weight:800;color:var(--cyan);letter-spacing:1px;">ESPORTS ADMIN OPS</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Core Operations</div>
+        <button class="nav-tab active" data-tab="dashboard" data-title="Live Operations Overview">📊 Dashboard</button>
+        <button class="nav-tab" data-tab="players" data-title="Player Management & Anti-Cheat">👤 Players &amp; Ban</button>
+        <button class="nav-tab" data-tab="redeem" data-title="Redeem Code Vault">🎁 Redeem Codes</button>
+
+        <div class="nav-group-label">Esports &amp; Live Ops</div>
+        <button class="nav-tab" data-tab="banner" data-title="Live Events, Tournaments & Lobby Banner">📢 Events &amp; Banner</button>
+        <button class="nav-tab" data-tab="official" data-title="Official Tournament Rooms">🏟️ Official Rooms</button>
+        <button class="nav-tab" data-tab="rooms" data-title="Leaderboard & Live Rooms">🏆 Rooms &amp; Rank</button>
+
+        <div class="nav-group-label">System</div>
+        <button class="nav-tab" data-tab="security" data-title="Security & Access PIN">🔐 Admin PIN</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;padding:0 4px;">
+          <span>Firebase RTDB</span>
+          <span style="color:#4ade80;font-weight:900;">ASIA-SE1</span>
+        </div>
+        <button id="btn-logout" class="btn btn-ghost btn-sm" style="width:100%;">🔒 Lock Console</button>
+      </div>
+    </aside>
+
+    <!-- Right Main Workspace -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div id="topbar-title" class="page-heading">Live Operations Overview</div>
+          <span id="conn-pill" class="pill pill-green">● FIREBASE LIVE</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button id="btn-refresh-all" class="btn btn-cyan btn-sm">↻ Sync Live</button>
+        </div>
+      </header>
+
+      <div class="container">
+        <!-- TAB 1: DASHBOARD -->
+        <div id="tab-dashboard" class="section active">
+          <div class="kpi-grid">
+            <div class="kpi-card" style="--accent:var(--cyan);">
+              <div class="kpi-top"><div class="kpi-label">Registered Players</div><div class="kpi-icon">👥</div></div>
+              <div class="kpi-val" id="kpi-players" style="color:var(--cyan);">0</div>
+            </div>
+            <div class="kpi-card" style="--accent:var(--green);">
+              <div class="kpi-top"><div class="kpi-label">Live Matches</div><div class="kpi-icon">🎮</div></div>
+              <div class="kpi-val" id="kpi-rooms" style="color:var(--green);">0</div>
+            </div>
+            <div class="kpi-card" style="--accent:var(--orange);">
+              <div class="kpi-top"><div class="kpi-label">Tourney Signups</div><div class="kpi-icon">🏆</div></div>
+              <div class="kpi-val" id="kpi-regs" style="color:var(--orange);">0</div>
+            </div>
+            <div class="kpi-card" style="--accent:var(--gold);">
+              <div class="kpi-top"><div class="kpi-label">Redeem Codes</div><div class="kpi-icon">🎁</div></div>
+              <div class="kpi-val" id="kpi-codes" style="color:var(--gold);">0</div>
+            </div>
+            <div class="kpi-card" style="--accent:var(--red);">
+              <div class="kpi-top"><div class="kpi-label">Banned Accounts</div><div class="kpi-icon">🚫</div></div>
+              <div class="kpi-val" id="kpi-banned" style="color:var(--red);">0</div>
+            </div>
+            <div class="kpi-card" style="--accent:var(--purple);">
+              <div class="kpi-top"><div class="kpi-label">Server Status</div><div class="kpi-icon">🛰️</div></div>
+              <div class="kpi-val" id="kpi-status" style="font-size:20px;color:var(--green);margin-top:12px;">ONLINE</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>🏆 Top 10 Live Season Leaderboard</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Rank</th><th>Player</th><th>Player Code</th><th>Rank Points</th><th>Wins</th><th>Kills</th></tr></thead>
+                <tbody id="dash-lb-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PLAYERS & BAN -->
+        <div id="tab-players" class="section">
+          <div class="card">
+            <div class="card-title">
+              <span>👤 Player Database (Gift, Edit &amp; Anti-Cheat Ban)</span>
+              <input id="player-search" class="input" style="max-width:300px;" placeholder="🔍 Search Name or BB-XXXXXX...">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Player</th><th>Code</th><th>Lvl</th><th>Coins</th><th>RP</th><th>Wins</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="players-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: EVENTS, TOURNAMENTS, LOBBY BANNER & MAINTENANCE -->
+        <div id="tab-banner" class="section">
+          <div class="card">
+            <div class="card-title"><span>📢 Home Lobby Sky Card — Live Event &amp; Official Tournament</span></div>
+            <div class="banner-layout" style="display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Banner Status</label>
+                  <select id="ban-enabled">
+                    <option value="true">🟢 ON — Live in Home Lobby</option>
+                    <option value="false">⚫ OFF — Hidden</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Mode / Badge Type</label>
+                  <select id="ban-type">
+                    <option value="TOURNAMENT">🏆 OFFICIAL TOURNAMENT</option>
+                    <option value="EVENT">🎁 LIVE EVENT (WITH TASKS)</option>
+                    <option value="ANNOUNCEMENT">📢 ANNOUNCEMENT</option>
+                    <option value="UPDATE">🔥 NEW UPDATE</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Headline</label>
+                  <input id="ban-title" class="input" maxlength="38" placeholder="e.g. BANGLA BLAST CUP S1">
+                </div>
+                <div class="field">
+                  <label>Start Date &amp; Time (Countdown)</label>
+                  <input id="ban-time" class="input" type="datetime-local">
+                </div>
+                <div class="field">
+                  <label>Prize Pool / Event Reward</label>
+                  <input id="ban-prize" class="input" maxlength="44" placeholder="e.g. 5000 Coins + Heroic Skin">
+                </div>
+                <div class="field">
+                  <label>Tournament Max Slots</label>
+                  <input id="ban-slots" class="input" type="number" min="2" max="64" value="12">
+                </div>
+                <div class="field" style="grid-column:1 / -1;">
+                  <label>Official Tournament Room Code (Admin creates room → Host joins first in Game for Official Spectator View)</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <input id="ban-room" class="input" style="max-width:190px;font-family:monospace;font-weight:900;letter-spacing:1.5px;" maxlength="6" placeholder="6-Digit Code">
+                    <select id="ban-room-map" style="max-width:165px;">
+                      <option value="gram_bangla">🌾 Gram Bangla</option>
+                      <option value="dhaka_rooftops">🏙️ Dhaka Rooftops</option>
+                      <option value="sundarban">🌿 Sundarban</option>
+                      <option value="coastal_strike">🌊 Coastal Strike</option>
+                    </select>
+                    <select id="ban-room-mode" style="max-width:140px;">
+                      <option value="ffa">Solo (12P)</option>
+                      <option value="tdm">Squad (6v6)</option>
+                    </select>
+                    <button type="button" id="btn-create-official-room" class="btn btn-orange btn-sm">🏟️ Create Official Room</button>
+                    <button type="button" id="btn-copy-official-room" class="btn btn-ghost btn-sm">📋 Copy Code</button>
+                  </div>
+                </div>
+                <div class="field" style="grid-column:1 / -1;">
+                  <label>Details / Schedule Message</label>
+                  <textarea id="ban-msg" rows="2" maxlength="140" placeholder="e.g. আজ রাত ১০টায় অফিসিয়াল টুর্নামেন্ট! রেজিস্ট্রেশন করো এবং টাইম হলে রুম জয়েন করো!"></textarea>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:10.5px;font-weight:900;color:var(--cyan);letter-spacing:1px;margin-bottom:7px;">IN-GAME LOBBY PREVIEW</div>
+                <div class="preview-sky-stage">
+                  <div class="banner-preview" id="ban-preview-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <div id="prev-badge" style="font-size:10px;font-weight:900;color:#fde047;letter-spacing:1px;">🏆 TOURNAMENT</div>
+                      <div id="prev-cd" style="font-size:10px;font-weight:900;color:#fff;background:rgba(239,68,68,0.88);padding:2px 6px;border-radius:6px;">● LIVE</div>
+                    </div>
+                    <div id="prev-title" style="font-size:15px;font-weight:900;color:#fff;margin-top:4px;">BANGLA BLAST CUP S1</div>
+                    <div id="prev-msg" style="font-size:11.5px;color:#cbd5e1;margin-top:4px;line-height:1.35;">আজ রাত ১০টায় অফিসিয়াল টুর্নামেন্ট!</div>
+                    <div id="prev-cta" style="margin-top:8px;font-size:11px;font-weight:900;color:#4ade80;">▶ TAP TO OPEN EVENT / JOIN</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LIVE EVENT TASKS BUILDER -->
+            <div id="event-tasks-panel" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.09);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                <div style="font-size:13px;font-weight:900;color:var(--cyan);text-transform:uppercase;">🎯 Live Event Tasks (Players complete &amp; claim Coins)</div>
+                <button type="button" id="btn-add-task" class="btn btn-cyan btn-sm">➕ Add Task</button>
+              </div>
+              <div id="event-tasks-list"></div>
+            </div>
+
+            <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button id="btn-save-banner" class="btn btn-gold">🚀 Publish Live to Lobby</button>
+              <button id="btn-clear-banner" class="btn btn-red btn-sm">✕ Hide Banner</button>
+            </div>
+          </div>
+
+          <!-- REGISTERED TOURNAMENT PLAYERS -->
+          <div class="card">
+            <div class="card-title">
+              <span>📋 Official Tournament Registrations (<span id="reg-count-label">0 / 12</span>)</span>
+              <button id="btn-clear-regs" class="btn btn-red btn-sm">🗑 Clear Registrations</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Player Name</th><th>Player Code</th><th>Rank Points</th><th>Registered At</th></tr></thead>
+                <tbody id="regs-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>🛠 Maintenance Mode Lock</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Server Access</label>
+                <select id="maint-enabled">
+                  <option value="false">🟢 OFF — Game Open to Players</option>
+                  <option value="true">🔴 ON — Lock Game for Maintenance</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column:span 2;">
+                <label>Maintenance Notice Message</label>
+                <input id="maint-msg" class="input" value="Server is under scheduled maintenance. Back online shortly!">
+              </div>
+            </div>
+            <button id="btn-save-maint" class="btn btn-cyan" style="margin-top:13px;">💾 Save Maintenance Settings</button>
+          </div>
+        </div>
+
+        <!-- TAB 3B: OFFICIAL TOURNAMENT ROOMS -->
+        <div id="tab-official" class="section">
+          <div class="card">
+            <div class="card-title"><span>🏟️ Open New Official Tournament Room (Admin Only)</span></div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:13px;line-height:1.5;">
+              Only rooms opened here unlock <strong style="color:var(--gold);">Official FFWS Spectator Mode</strong> in the game. Share the 6-digit code with your <strong>Official Host</strong> first so they claim the Spectator Host seat before players join.
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Tournament Name</label>
+                <input id="or-title" class="input" maxlength="32" value="BANGLA BLAST OFFICIAL CUP" placeholder="e.g. BANGLA BLAST CUP S1">
+              </div>
+              <div class="field">
+                <label>Arena Map</label>
+                <select id="or-map">
+                  <option value="gram_bangla">🌾 Gram Bangla</option>
+                  <option value="dhaka_rooftops">🏙️ Dhaka Rooftops</option>
+                  <option value="sundarban">🌿 Sundarban</option>
+                  <option value="coastal_strike">🌊 Coastal Strike</option>
+                  <option value="sylhet_snow">❄️ Sylhet Snow</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Match Mode</label>
+                <select id="or-mode">
+                  <option value="ffa">Solo Mode (12 Players)</option>
+                  <option value="tdm">Squad Mode (6 vs 6)</option>
+                </select>
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button type="button" id="btn-or-open" class="btn btn-gold" style="width:100%;">🏟️ Open Official Room</button>
+              </div>
+            </div>
+
+            <div id="or-latest-box" style="display:none;margin-top:16px;background:linear-gradient(135deg,rgba(14,28,44,0.95),rgba(34,20,10,0.9));border:1.5px solid rgba(250,204,21,0.55);border-radius:12px;padding:15px 18px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                  <div style="font-size:10.5px;font-weight:900;color:var(--gold);letter-spacing:1.2px;">LIVE OFFICIAL ROOM CODE (READY FOR HOST)</div>
+                  <div id="or-latest-code" style="font-size:32px;font-weight:900;font-family:monospace;color:#fff;letter-spacing:3px;margin-top:2px;">------</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="btn-or-copy" class="btn btn-cyan btn-sm">📋 Copy Room Code</button>
+                  <button type="button" id="btn-or-link-banner" class="btn btn-orange btn-sm">📢 Link to Lobby Banner</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>📋 Open Official Tournament Rooms</span>
+              <button type="button" id="btn-or-refresh" class="btn btn-ghost btn-sm">↻ Refresh Rooms</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Room Code</th><th>Tournament</th><th>Map / Mode</th><th>Official Host</th><th>Players</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="or-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: REDEEM CODES -->
+        <div id="tab-redeem" class="section">
+          <div class="card">
+            <div class="card-title"><span>🎁 Generate Store Redeem Code</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Redeem Code (Uppercase)</label>
+                <input id="rc-code" class="input" maxlength="16" placeholder="e.g. BANGLA2026" style="font-family:monospace;font-weight:900;text-transform:uppercase;">
+              </div>
+              <div class="field">
+                <label>Reward Type</label>
+                <select id="rc-type">
+                  <option value="coins">🪙 Coins</option>
+                  <option value="skin">🔫 Gun Skin</option>
+                  <option value="aura">🔥 Jetpack Aura</option>
+                  <option value="char">🦸 Fighter</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Reward Value / Item ID</label>
+                <input id="rc-val" class="input" value="500" placeholder="500 or heroic_inferno / gm_sovereign">
+              </div>
+              <div class="field">
+                <label>Max Total Claims</label>
+                <input id="rc-max" class="input" type="number" min="1" max="9999" value="50">
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">
+              Item IDs — Skins: <code style="color:var(--gold);">bengal_gold, emerald_flag, crimson_royal, cyber_dhaka, heroic_inferno</code> • Auras: <code style="color:var(--cyan);">emerald, bay_plasma, golden_tiger, cyber_violet, gm_sovereign</code> • Fighters: <code style="color:#4ade80;">village_ranger, river_explorer, coastal_guardian, jungle_scout, urban_defender</code>
+            </div>
+            <button id="btn-create-rc" class="btn btn-green" style="margin-top:13px;">➕ Create Redeem Code</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>📋 Active Redeem Codes (Players redeem in Store → 🎁 Redeem)</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Code</th><th>Reward</th><th>Used / Max</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="rc-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: LEADERBOARD & ROOMS -->
+        <div id="tab-rooms" class="section">
+          <div class="card">
+            <div class="card-title">
+              <span>🎮 Active Online Rooms (Official, Rank &amp; Custom)</span>
+              <button id="btn-clear-old-rooms" class="btn btn-red btn-sm">🧹 Clear All Rooms</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Room Code</th><th>Type</th><th>Map</th><th>Players</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="rooms-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>🏆 Leaderboard Manager</span>
+              <button id="btn-season-reset" class="btn btn-red btn-sm">🔄 Season Reset (RP → 1000)</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Player</th><th>Code</th><th>RP</th><th>Wins</th><th>Kills</th><th>Action</th></tr></thead>
+                <tbody id="lb-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 7: SECURITY -->
+        <div id="tab-security" class="section">
+          <div class="card" style="max-width:460px;">
+            <div class="card-title"><span>🔐 Update Admin Secret PIN</span></div>
+            <div class="field" style="margin-bottom:13px;">
+              <label>New Admin PIN / Password</label>
+              <input id="new-pin-input" class="input" type="password" placeholder="Enter new strong PIN (min 4 chars)">
+            </div>
+            <button id="btn-change-pin" class="btn btn-gold">💾 Update Admin PIN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== EDIT / GIFT PLAYER MODAL ==================== -->
+<div id="modal-edit-player" class="modal-bg">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="font-size:16px;font-weight:900;color:var(--gold);text-transform:uppercase;" id="ep-title">Edit Player</div>
+      <button id="btn-ep-close" class="btn btn-ghost btn-sm">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Coins</label><input id="ep-coins" class="input" type="number"></div>
+      <div class="field"><label>Rank Points (RP)</label><input id="ep-rp" class="input" type="number"></div>
+      <div class="field"><label>Level</label><input id="ep-lvl" class="input" type="number"></div>
+      <div class="field">
+        <label>Account Ban Status</label>
+        <select id="ep-banned">
+          <option value="false">✅ Active (Allowed)</option>
+          <option value="true">🚫 BANNED</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column:1 / -1;">
+        <label>Ban Reason (shown to banned player)</label>
+        <input id="ep-ban-reason" class="input" placeholder="e.g. Unfair gameplay / Cheating detected">
+      </div>
+      <div class="field" style="grid-column:1 / -1;">
+        <label>Quick Gift Exclusive Items</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold btn-sm" id="btn-ep-add500">+500 Coins</button>
+          <button type="button" class="btn btn-cyan btn-sm" id="btn-ep-unlock-all">🎁 Unlock All Fighters &amp; Skins</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:18px;display:flex;justify-content:flex-end;gap:10px;">
+      <button id="btn-ep-save" class="btn btn-green">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const DB = 'https://bangla-blast-default-rtdb.asia-southeast1.firebasedatabase.app';
+let ADMIN_PIN = 'BANGLA2026';
+let state = { players: {}, leaderboard: {}, rooms: {}, redeemCodes: {}, adminConfig: {} };
+let editingCode = null;
+let eventTasksDraft = [];
+let selectedBroadcastRoom = '';
+
+const MAP_THEMES = {
+  gram_bangla: { name: 'GRAM BANGLA', sky1: '#1b3b5a', sky2: '#3d7a80', ground: '#2e5c2e', plat: '#6b4423', width: 2200, height: 1100 },
+  dhaka_rooftops: { name: 'DHAKA ROOFTOPS', sky1: '#1e1b4b', sky2: '#c2410c', ground: '#334155', plat: '#475569', width: 2200, height: 1100 },
+  sundarban: { name: 'SUNDARBAN', sky1: '#062c24', sky2: '#134e4a', ground: '#1c3d29', plat: '#4d3b2b', width: 2200, height: 1100 },
+  coastal_strike: { name: 'COASTAL STRIKE', sky1: '#0c4a6e', sky2: '#0284c7', ground: '#b45309', plat: '#64748b', width: 2200, height: 1100 }
+};
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+function safeCopy(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(`Copied: ${text}`)).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast(`Copied: ${text}`); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+async function fb(method, path, body) {
+  const opts = { method, cache: 'no-store' };
+  if (body !== undefined) {
+    opts.headers = { 'Content-Type': 'application/json' };
+    opts.body = JSON.stringify(body);
+  }
+  const r = await fetch(`${DB}${path}.json`, opts);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return await r.json();
+}
+
+async function loadPin() {
+  try {
+    const pin = await fb('GET', '/adminConfig/pin');
+    if (pin && typeof pin === 'string' && pin.length >= 4) ADMIN_PIN = pin;
+  } catch (e) {}
+}
+
+function formatCountdown(targetMs) {
+  if (!targetMs) return '● LIVE';
+  const diff = targetMs - Date.now();
+  if (diff <= 0) return '● LIVE NOW';
+  const s = Math.floor(diff / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (d > 0) return `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+function defaultEventTasks() {
+  return [
+    { label: 'Play 2 Matches', metric: 'matches', target: 2, reward: 150 },
+    { label: 'Eliminate 5 Enemies', metric: 'kills', target: 5, reward: 250 },
+    { label: 'Win 1 Match', metric: 'wins', target: 1, reward: 400 }
+  ];
+}
+
+function renderEventTasksEditor() {
+  const wrap = document.getElementById('event-tasks-list');
+  const type = document.getElementById('ban-type').value;
+  document.getElementById('event-tasks-panel').style.display = type === 'EVENT' ? 'block' : 'none';
+  if (!eventTasksDraft.length) eventTasksDraft = defaultEventTasks();
+  wrap.innerHTML = eventTasksDraft.map((t, idx) => `
+    <div class="task-row" data-task-idx="${idx}">
+      <input class="input t-label" value="${(t.label || '').replace(/"/g, '&quot;')}" placeholder="Task Title (e.g. Get 5 Kills)">
+      <select class="t-metric">
+        <option value="matches" ${t.metric === 'matches' ? 'selected' : ''}>Matches Played</option>
+        <option value="kills" ${t.metric === 'kills' ? 'selected' : ''}>Total Kills</option>
+        <option value="wins" ${t.metric === 'wins' ? 'selected' : ''}>Match Wins</option>
+        <option value="headshots" ${t.metric === 'headshots' ? 'selected' : ''}>Headshots</option>
+      </select>
+      <input class="input t-target" type="number" min="1" max="500" value="${Number(t.target) || 1}" placeholder="Goal">
+      <input class="input t-reward" type="number" min="10" max="50000" value="${Number(t.reward) || 100}" placeholder="Coins">
+      <button type="button" class="btn btn-red btn-sm t-del">✕</button>
+    </div>
+  `).join('');
+
+  wrap.querySelectorAll('.task-row').forEach(row => {
+    const i = Number(row.dataset.taskIdx);
+    row.querySelector('.t-label').addEventListener('input', e => { eventTasksDraft[i].label = e.target.value; });
+    row.querySelector('.t-metric').addEventListener('change', e => { eventTasksDraft[i].metric = e.target.value; });
+    row.querySelector('.t-target').addEventListener('input', e => { eventTasksDraft[i].target = Math.max(1, Number(e.target.value) || 1); });
+    row.querySelector('.t-reward').addEventListener('input', e => { eventTasksDraft[i].reward = Math.max(10, Number(e.target.value) || 100); });
+    row.querySelector('.t-del').addEventListener('click', () => {
+      eventTasksDraft.splice(i, 1);
+      renderEventTasksEditor();
+    });
+  });
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    const active = t.dataset.tab === tabId;
+    t.classList.toggle('active', active);
+    if (active && t.dataset.title) {
+      document.getElementById('topbar-title').textContent = t.dataset.title;
+    }
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('tab-' + tabId);
+  if (sec) sec.classList.add('active');
+}
+
+async function loadAllData() {
+  try {
+    const [players, leaderboard, rooms, redeemCodes, adminConfig] = await Promise.all([
+      fb('GET', '/players'),
+      fb('GET', '/leaderboard'),
+      fb('GET', '/rooms'),
+      fb('GET', '/redeemCodes'),
+      fb('GET', '/adminConfig')
+    ]);
+    state.players = players || {};
+    state.leaderboard = leaderboard || {};
+    state.rooms = rooms || {};
+    state.redeemCodes = redeemCodes || {};
+    state.adminConfig = adminConfig || {};
+    document.getElementById('conn-pill').textContent = '● FIREBASE LIVE';
+    document.getElementById('conn-pill').className = 'pill pill-green';
+    renderAll();
+  } catch (e) {
+    document.getElementById('conn-pill').textContent = '● CONNECTION ERROR';
+    document.getElementById('conn-pill').className = 'pill pill-red';
+    toast('Failed to fetch Firebase data!');
+  }
+}
+
+function renderAll() {
+  const pList = Object.entries(state.players).map(([code, p]) => ({ code, ...(p || {}) }));
+  const rList = Object.entries(state.rooms).map(([code, r]) => ({ code, ...(r || {}) }));
+  const cList = Object.entries(state.redeemCodes).map(([code, c]) => ({ code, ...(c || {}) }));
+  const lbList = Object.entries(state.leaderboard).map(([code, l]) => ({ code, ...(l || {}) }))
+    .sort((a, b) => (b.rp || 0) - (a.rp || 0));
+  const ban = state.adminConfig.banner || {};
+  const regsObj = ban.registrations || {};
+  const regList = Object.values(regsObj).filter(r => r && r.code);
+
+  document.getElementById('kpi-players').textContent = pList.length;
+  document.getElementById('kpi-rooms').textContent = rList.length;
+  document.getElementById('kpi-regs').textContent = regList.length;
+  document.getElementById('kpi-codes').textContent = cList.filter(c => c.active !== false).length;
+  document.getElementById('kpi-banned').textContent = pList.filter(p => p.banned).length;
+  const maint = state.adminConfig.maintenance || {};
+  const stEl = document.getElementById('kpi-status');
+  stEl.textContent = maint.enabled ? 'MAINTENANCE' : 'ONLINE';
+  stEl.style.color = maint.enabled ? 'var(--red)' : 'var(--green)';
+
+  // Dashboard Top 10
+  document.getElementById('dash-lb-body').innerHTML = lbList.slice(0, 10).map((r, i) => `
+    <tr>
+      <td><span class="pill ${i === 0 ? 'pill-gold' : (i < 3 ? 'pill-cyan' : 'pill-green')}">#${i + 1}</span></td>
+      <td><strong>${r.name || 'Player'}</strong></td>
+      <td style="font-family:monospace;color:var(--gold);font-weight:800;">${r.code}</td>
+      <td style="color:var(--cyan);font-weight:900;">${r.rp || 1000}</td>
+      <td>${r.wins || 0}</td>
+      <td>${r.kills || 0}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No players on leaderboard yet.</td></tr>';
+
+  // Players Table
+  const q = (document.getElementById('player-search').value || '').trim().toLowerCase();
+  const filtered = pList.filter(p => !q || (p.username || '').toLowerCase().includes(q) || p.code.toLowerCase().includes(q));
+  document.getElementById('players-table-body').innerHTML = filtered.map(p => `
+    <tr>
+      <td><strong>${p.username || 'Commander'}</strong></td>
+      <td style="font-family:monospace;color:var(--gold);font-weight:800;">${p.code}</td>
+      <td>${p.level || 1}</td>
+      <td style="color:#fde047;font-weight:800;">🪙 ${p.coins || 0}</td>
+      <td style="color:#38bdf8;font-weight:800;">${p.rankPoints || 1000}</td>
+      <td>${(p.stats && p.stats.wins) || 0}</td>
+      <td>${p.banned ? '<span class="pill pill-red">BANNED</span>' : '<span class="pill pill-green">ACTIVE</span>'}</td>
+      <td><button class="btn btn-cyan btn-sm" data-edit-player="${p.code}">✏ Manage</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);">No players found.</td></tr>';
+
+  document.querySelectorAll('[data-edit-player]').forEach(btn => {
+    btn.addEventListener('click', () => openEditPlayer(btn.dataset.editPlayer));
+  });
+
+  // Banner & Event form sync
+  document.getElementById('ban-enabled').value = ban.enabled ? 'true' : 'false';
+  document.getElementById('ban-type').value = ban.type || 'TOURNAMENT';
+  document.getElementById('ban-title').value = ban.title || '';
+  document.getElementById('ban-time').value = ban.eventTime || '';
+  document.getElementById('ban-prize').value = ban.prize || '';
+  document.getElementById('ban-slots').value = ban.maxSlots || 12;
+  document.getElementById('ban-room').value = ban.roomCode || '';
+  document.getElementById('ban-msg').value = ban.message || '';
+  eventTasksDraft = Array.isArray(ban.tasks) && ban.tasks.length ? ban.tasks.map(t => ({ ...t })) : defaultEventTasks();
+  renderEventTasksEditor();
+  updateBannerPreview();
+
+  // Registered Tournament Players Table
+  const maxSlots = Number(ban.maxSlots) || 12;
+  document.getElementById('reg-count-label').textContent = `${regList.length} / ${maxSlots}`;
+  document.getElementById('regs-table-body').innerHTML = regList.map((r, i) => `
+    <tr>
+      <td>#${i + 1}</td>
+      <td><strong>${r.name || 'Player'}</strong></td>
+      <td style="font-family:monospace;color:var(--gold);">${r.code}</td>
+      <td style="color:var(--cyan);font-weight:800;">${r.rp || 1000}</td>
+      <td style="color:var(--muted);">${r.registeredAt ? new Date(r.registeredAt).toLocaleString() : '-'}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No players registered for the current tournament yet.</td></tr>';
+
+  document.getElementById('maint-enabled').value = maint.enabled ? 'true' : 'false';
+  document.getElementById('maint-msg').value = maint.message || 'Server is under scheduled maintenance. Back online shortly!';
+
+
+  // Official Rooms Table
+  const offRooms = rList.filter(r => r.isOfficial);
+  const orBody = document.getElementById('or-table-body');
+  if (orBody) {
+    orBody.innerHTML = offRooms.map(r => {
+      const pCnt = r.players ? Object.keys(r.players).length : 0;
+      const hostClaimed = r.hostCode && r.hostCode !== 'WAITING_HOST';
+      const hostBadge = hostClaimed
+        ? `<span class="pill pill-green">👑 ${r.hostName || r.hostCode}</span>`
+        : '<span class="pill pill-orange">⏳ WAITING FOR HOST</span>';
+      return `
+        <tr>
+          <td style="font-family:monospace;font-weight:900;font-size:14px;color:var(--gold);letter-spacing:1px;">${r.code}</td>
+          <td><strong>${r.tourneyName || 'OFFICIAL CUP'}</strong></td>
+          <td>${r.mapId || 'gram_bangla'} • ${(r.mode || 'ffa').toUpperCase()}</td>
+          <td>${hostBadge}</td>
+          <td>${pCnt} / 12</td>
+          <td>${r.status === 'playing' ? '<span class="pill pill-green">LIVE</span>' : '<span class="pill pill-gold">WAITING</span>'}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-cyan btn-sm" data-or-copy="${r.code}">📋 Copy</button>
+            <button class="btn btn-orange btn-sm" data-or-link="${r.code}">📢 Banner</button>
+            <button class="btn btn-red btn-sm" data-or-del="${r.code}">✕ Close</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No official tournament rooms open right now. Click "Open Official Room" above!</td></tr>';
+
+    orBody.querySelectorAll('[data-or-copy]').forEach(b => b.addEventListener('click', () => safeCopy(b.dataset.orCopy)));
+    orBody.querySelectorAll('[data-or-link]').forEach(b => b.addEventListener('click', async () => {
+      const code = b.dataset.orLink;
+      document.getElementById('ban-room').value = code;
+      await fb('PATCH', '/adminConfig/banner', { roomCode: code, updatedAt: Date.now() });
+      toast(`📢 Room ${code} linked to Lobby Banner!`);
+      loadAllData();
+    }));
+    orBody.querySelectorAll('[data-or-del]').forEach(b => b.addEventListener('click', async () => {
+      await fb('DELETE', `/rooms/${b.dataset.orDel}`);
+      toast(`Closed Official Room ${b.dataset.orDel}`);
+      loadAllData();
+    }));
+  }
+
+  // Redeem Codes Table
+  document.getElementById('rc-table-body').innerHTML = cList.map(c => `
+    <tr>
+      <td style="font-family:monospace;font-weight:900;color:var(--gold);font-size:13.5px;">${c.code}</td>
+      <td>${c.type === 'coins' ? `🪙 ${c.value} Coins` : `${c.type.toUpperCase()}: ${c.value}`}</td>
+      <td>${c.usedCount || 0} / ${c.maxUses || 50}</td>
+      <td>${c.active !== false ? '<span class="pill pill-green">ACTIVE</span>' : '<span class="pill pill-red">OFF</span>'}</td>
+      <td><button class="btn btn-red btn-sm" data-del-rc="${c.code}">🗑 Delete</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No redeem codes created yet.</td></tr>';
+
+  document.querySelectorAll('[data-del-rc]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await fb('DELETE', `/redeemCodes/${btn.dataset.delRc}`);
+      toast(`Deleted code ${btn.dataset.delRc}`);
+      loadAllData();
+    });
+  });
+
+  // Active Rooms Table
+  document.getElementById('rooms-table-body').innerHTML = rList.map(r => `
+    <tr>
+      <td style="font-family:monospace;font-weight:900;color:var(--gold);">${r.code}</td>
+      <td>${r.isOfficial ? '<span class="pill pill-orange">OFFICIAL</span>' : (r.isRank ? '<span class="pill pill-cyan">RANK</span>' : '<span class="pill pill-gold">CUSTOM</span>')}</td>
+      <td>${r.mapId || 'gram_bangla'}</td>
+      <td>${r.players ? Object.keys(r.players).length : 0} / 12</td>
+      <td>${r.status === 'playing' ? '<span class="pill pill-green">PLAYING</span>' : '<span class="pill pill-gold">WAITING</span>'}</td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn btn-red btn-sm" data-del-room="${r.code}">✕ Close</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No active online rooms right now.</td></tr>';
+
+  document.querySelectorAll('[data-del-room]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await fb('DELETE', `/rooms/${btn.dataset.delRoom}`);
+      toast(`Closed room ${btn.dataset.delRoom}`);
+      loadAllData();
+    });
+  });
+
+  // Leaderboard Manager
+  document.getElementById('lb-table-body').innerHTML = lbList.map((r, i) => `
+    <tr>
+      <td>#${i + 1}</td>
+      <td><strong>${r.name || 'Player'}</strong></td>
+      <td style="font-family:monospace;color:var(--gold);">${r.code}</td>
+      <td style="color:var(--cyan);font-weight:800;">${r.rp || 1000}</td>
+      <td>${r.wins || 0}</td>
+      <td>${r.kills || 0}</td>
+      <td><button class="btn btn-red btn-sm" data-del-lb="${r.code}">🗑 Remove</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Leaderboard is empty.</td></tr>';
+
+  document.querySelectorAll('[data-del-lb]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await fb('DELETE', `/leaderboard/${btn.dataset.delLb}`);
+      toast(`Removed ${btn.dataset.delLb} from Leaderboard`);
+      loadAllData();
+    });
+  });
+}
+
+function updateBannerPreview() {
+  const mapBadge = { TOURNAMENT: '🏆 TOURNAMENT', ANNOUNCEMENT: '📢 ANNOUNCEMENT', EVENT: '🎁 LIVE EVENT', UPDATE: '🔥 NEW UPDATE' };
+  const t = document.getElementById('ban-type').value;
+  document.getElementById('prev-badge').textContent = mapBadge[t] || '📢 NOTICE';
+  document.getElementById('prev-title').textContent = document.getElementById('ban-title').value || 'BANGLA BLAST CUP S1';
+  document.getElementById('prev-msg').textContent = document.getElementById('ban-msg').value || 'Your announcement message appears here...';
+  const dtVal = document.getElementById('ban-time').value;
+  const targetMs = dtVal ? new Date(dtVal).getTime() : 0;
+  document.getElementById('prev-cd').textContent = formatCountdown(targetMs);
+  const rm = (document.getElementById('ban-room').value || '').trim();
+  const cta = document.getElementById('prev-cta');
+  if (t === 'TOURNAMENT') cta.textContent = rm ? `▶ REGISTER / JOIN ROOM ${rm}` : '▶ TAP TO REGISTER TOURNAMENT';
+  else if (t === 'EVENT') cta.textContent = '▶ TAP TO VIEW EVENT TASKS';
+  else cta.textContent = '▶ TAP FOR DETAILS';
+}
+
+function openEditPlayer(code) {
+  editingCode = code;
+  const p = state.players[code] || {};
+  document.getElementById('ep-title').textContent = `Manage: ${p.username || 'Player'} (${code})`;
+  document.getElementById('ep-coins').value = p.coins || 0;
+  document.getElementById('ep-rp').value = p.rankPoints || 1000;
+  document.getElementById('ep-lvl').value = p.level || 1;
+  document.getElementById('ep-banned').value = p.banned ? 'true' : 'false';
+  document.getElementById('ep-ban-reason').value = p.banReason || '';
+  document.getElementById('modal-edit-player').classList.add('open');
+}
+
+// ==================== EVENT LISTENERS ====================
+document.getElementById('btn-admin-login').addEventListener('click', async () => {
+  await loadPin();
+  const val = (document.getElementById('admin-pin-input').value || '').trim();
+  if (val === ADMIN_PIN) {
+    document.getElementById('login-gate').style.display = 'none';
+    document.getElementById('admin-app').style.display = 'block';
+    loadAllData();
+  } else {
+    document.getElementById('login-err').textContent = 'Incorrect Admin PIN!';
+  }
+});
+document.getElementById('admin-pin-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('btn-admin-login').click();
+});
+document.getElementById('btn-logout').addEventListener('click', () => {
+  document.getElementById('admin-app').style.display = 'none';
+  document.getElementById('login-gate').style.display = 'flex';
+  document.getElementById('admin-pin-input').value = '';
+});
+document.getElementById('btn-refresh-all').addEventListener('click', () => { loadAllData(); toast('Synced with Firebase!'); });
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+});
+
+document.getElementById('player-search').addEventListener('input', renderAll);
+['ban-type', 'ban-title', 'ban-msg', 'ban-room', 'ban-time', 'ban-prize', 'ban-slots'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    if (id === 'ban-type') renderEventTasksEditor();
+    updateBannerPreview();
+  });
+  el.addEventListener('change', () => {
+    if (id === 'ban-type') renderEventTasksEditor();
+    updateBannerPreview();
+  });
+});
+setInterval(updateBannerPreview, 1000);
+
+document.getElementById('btn-add-task').addEventListener('click', () => {
+  eventTasksDraft.push({ label: 'Play 3 Matches', metric: 'matches', target: 3, reward: 200 });
+  renderEventTasksEditor();
+});
+async function createOfficialTournamentRoom(title, mapId, mode) {
+  try {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const roomObj = {
+      roomCode: code,
+      isRank: false,
+      isOfficial: true,
+      hostCode: 'WAITING_HOST',
+      hostName: '',
+      mapId: mapId || 'gram_bangla',
+      mode: mode || 'ffa',
+      tourneyName: (title || 'BANGLA BLAST OFFICIAL CUP').trim(),
+      status: 'waiting',
+      createdAt: Date.now()
+    };
+    await fb('PUT', `/rooms/${code}`, roomObj);
+    document.getElementById('ban-room').value = code;
+    const latestBox = document.getElementById('or-latest-box');
+    const latestCode = document.getElementById('or-latest-code');
+    if (latestBox && latestCode) {
+      latestCode.textContent = code;
+      latestBox.style.display = 'block';
+    }
+    updateBannerPreview();
+    toast(`🏟️ Official Room ${code} Opened! Host can join in Game now.`);
+    await loadAllData();
+    return code;
+  } catch (e) {
+    toast('Failed to open Official Room on Firebase!');
+    return null;
+  }
+}
+
+document.getElementById('btn-create-official-room').addEventListener('click', async () => {
+  await createOfficialTournamentRoom(
+    document.getElementById('ban-title').value,
+    document.getElementById('ban-room-map').value,
+    document.getElementById('ban-room-mode').value
+  );
+});
+document.getElementById('btn-or-open').addEventListener('click', async () => {
+  await createOfficialTournamentRoom(
+    document.getElementById('or-title').value,
+    document.getElementById('or-map').value,
+    document.getElementById('or-mode').value
+  );
+});
+document.getElementById('btn-or-copy').addEventListener('click', () => {
+  const c = (document.getElementById('or-latest-code').textContent || '').trim();
+  if (c.length === 6) safeCopy(c);
+});
+document.getElementById('btn-or-link-banner').addEventListener('click', async () => {
+  const c = (document.getElementById('or-latest-code').textContent || '').trim();
+  if (c.length !== 6) return;
+  document.getElementById('ban-room').value = c;
+  await fb('PATCH', '/adminConfig/banner', { roomCode: c, updatedAt: Date.now() });
+  toast(`📢 Linked Room ${c} to Home Lobby Banner!`);
+  loadAllData();
+});
+document.getElementById('btn-or-refresh').addEventListener('click', () => { loadAllData(); toast('Official Rooms refreshed!'); });
+document.getElementById('btn-copy-official-room').addEventListener('click', () => {
+  const code = (document.getElementById('ban-room').value || '').trim();
+  if (code.length !== 6) { toast('Create an Official Room first!'); return; }
+  safeCopy(code);
+});
+
+document.getElementById('btn-save-banner').addEventListener('click', async () => {
+  const type = document.getElementById('ban-type').value;
+  const existingRegs = (state.adminConfig.banner && state.adminConfig.banner.registrations) || null;
+  const payload = {
+    enabled: document.getElementById('ban-enabled').value === 'true',
+    type,
+    title: (document.getElementById('ban-title').value || '').trim(),
+    message: (document.getElementById('ban-msg').value || '').trim(),
+    eventTime: document.getElementById('ban-time').value || '',
+    prize: (document.getElementById('ban-prize').value || '').trim(),
+    maxSlots: Math.max(2, Number(document.getElementById('ban-slots').value) || 12),
+    roomCode: (document.getElementById('ban-room').value || '').trim(),
+    tasks: type === 'EVENT' ? eventTasksDraft : [],
+    updatedAt: Date.now()
+  };
+  if (existingRegs && type === 'TOURNAMENT') payload.registrations = existingRegs;
+  await fb('PUT', '/adminConfig/banner', payload);
+  toast(payload.enabled ? '🚀 Live Event / Tournament Published!' : 'Banner saved (hidden).');
+  loadAllData();
+});
+
+document.getElementById('btn-clear-banner').addEventListener('click', async () => {
+  await fb('PUT', '/adminConfig/banner', { enabled: false, updatedAt: Date.now() });
+  toast('Banner hidden from Home Lobby!');
+  loadAllData();
+});
+document.getElementById('btn-clear-regs').addEventListener('click', async () => {
+  await fb('DELETE', '/adminConfig/banner/registrations');
+  toast('🗑 Cleared all tournament registrations!');
+  loadAllData();
+});
+document.getElementById('btn-save-maint').addEventListener('click', async () => {
+  const payload = {
+    enabled: document.getElementById('maint-enabled').value === 'true',
+    message: (document.getElementById('maint-msg').value || '').trim(),
+    updatedAt: Date.now()
+  };
+  await fb('PUT', '/adminConfig/maintenance', payload);
+  toast(payload.enabled ? '🔴 Maintenance Mode ENABLED!' : '🟢 Game is now ONLINE!');
+  loadAllData();
+});
+
+document.getElementById('btn-create-rc').addEventListener('click', async () => {
+  const code = (document.getElementById('rc-code').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (code.length < 3) { toast('Enter a valid code (min 3 chars)'); return; }
+  const type = document.getElementById('rc-type').value;
+  const rawVal = (document.getElementById('rc-val').value || '').trim();
+  const value = type === 'coins' ? Math.max(1, Number(rawVal) || 100) : rawVal;
+  const maxUses = Math.max(1, Number(document.getElementById('rc-max').value) || 50);
+  await fb('PUT', `/redeemCodes/${code}`, { code, type, value, maxUses, usedCount: 0, active: true, createdAt: Date.now() });
+  document.getElementById('rc-code').value = '';
+  toast(`🎁 Redeem Code ${code} created!`);
+  loadAllData();
+});
+
+document.getElementById('btn-clear-old-rooms').addEventListener('click', async () => {
+  await fb('DELETE', '/rooms');
+  await fb('DELETE', '/matchmaking');
+  toast('🧹 All rooms cleared!');
+  loadAllData();
+});
+document.getElementById('btn-season-reset').addEventListener('click', async () => {
+  const entries = Object.keys(state.leaderboard || {});
+  for (const code of entries) {
+    await fb('PATCH', `/leaderboard/${code}`, { rp: 1000 });
+    if (state.players[code]) await fb('PATCH', `/players/${code}`, { rankPoints: 1000 });
+  }
+  toast('🔄 Season Reset complete! All RP set to 1000.');
+  loadAllData();
+});
+
+document.getElementById('btn-ep-close').addEventListener('click', () => document.getElementById('modal-edit-player').classList.remove('open'));
+document.getElementById('btn-ep-add500').addEventListener('click', () => {
+  const inp = document.getElementById('ep-coins');
+  inp.value = (Number(inp.value) || 0) + 500;
+});
+document.getElementById('btn-ep-unlock-all').addEventListener('click', async () => {
+  if (!editingCode) return;
+  await fb('PATCH', `/players/${editingCode}`, {
+    unlockedChars: ['dhaka_fighter','village_ranger','river_explorer','coastal_guardian','jungle_scout','urban_defender'],
+    unlockedSkins: ['classic','bengal_gold','emerald_flag','crimson_royal','desert_camo','cyber_dhaka','heroic_inferno'],
+    unlockedAuras: ['solar','emerald','bay_plasma','royal_crimson','golden_tiger','cyber_violet','arctic_frost','toxic_viper','gm_sovereign']
+  });
+  toast(`🎁 Unlocked all Fighters, Skins & Auras for ${editingCode}!`);
+  loadAllData();
+});
+document.getElementById('btn-ep-save').addEventListener('click', async () => {
+  if (!editingCode) return;
+  const coins = Number(document.getElementById('ep-coins').value) || 0;
+  const rp = Number(document.getElementById('ep-rp').value) || 1000;
+  const level = Math.max(1, Number(document.getElementById('ep-lvl').value) || 1);
+  const banned = document.getElementById('ep-banned').value === 'true';
+  const banReason = (document.getElementById('ep-ban-reason').value || '').trim();
+  await fb('PATCH', `/players/${editingCode}`, { coins, rankPoints: rp, level, banned, banReason });
+  if (state.leaderboard[editingCode]) await fb('PATCH', `/leaderboard/${editingCode}`, { rp, level });
+  document.getElementById('modal-edit-player').classList.remove('open');
+  toast(`✅ Saved ${editingCode} to Firebase!`);
+  loadAllData();
+});
+
+document.getElementById('btn-change-pin').addEventListener('click', async () => {
+  const np = (document.getElementById('new-pin-input').value || '').trim();
+  if (np.length < 4) { toast('PIN must be at least 4 characters!'); return; }
+  await fb('PUT', '/adminConfig/pin', np);
+  ADMIN_PIN = np;
+  document.getElementById('new-pin-input').value = '';
+  toast('🔐 Admin PIN updated on Firebase!');
+});
+
+loadPin();
+})();
+</script>
+</body>
+</html>
